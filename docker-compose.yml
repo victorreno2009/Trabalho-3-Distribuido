@@ -1,0 +1,35 @@
+version: '3'
+services:
+  wordpress:
+    image: wordpress:latest
+    ports:
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: user
+      WORDPRESS_DB_PASSWORD: password
+      WORDPRESS_DB_NAME: wordpress
+    depends_on:
+      - db
+
+  db:
+    image: mysql:5.7
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+      MYSQL_ROOT_PASSWORD: rootpassword
+
+  locust:
+    image: locustio/locust
+    container_name: locust
+    volumes:
+      - ./locust:/mnt/locust
+    ports:
+      - "8089:8089"
+    environment:
+      - LOCUST_FILE=/mnt/locust/locustfile.py
+      - ATTACKED_HOST=http://wordpress:80
+      - LOCUST_OPTS=-u 100 -r 10
+    depends_on:
+      - wordpress
